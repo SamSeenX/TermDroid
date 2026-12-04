@@ -2,6 +2,13 @@
 
 All notable changes to TermDroid will be documented in this file.
 
+## [v0.8.3] - 2026-12-04
+
+### Dedicated Captures Folder
+* Redirected default screenshot and screen recording output from Desktop to ~/Downloads/TermDroid to keep Desktop clean.
+* Added automatic directory verification and creation via EnsureCapturesDir and ResolveCapturePath so deleted capture folders are recreated before every capture.
+* Updated TUI hotkey descriptions and CLI help output to reflect the new capture location.
+
 ## [v0.8.2] - 2026-11-07
 
 ### Path Sanitization & Special Character Handling

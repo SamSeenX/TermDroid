@@ -25,12 +25,48 @@ func (e *Executor) SendKeyEvent(key KeyAction) error {
 	return err
 }
 
-func (e *Executor) TakeScreenshot(destPath string) (string, error) {
-	if destPath == "" {
-		home, _ := os.UserHomeDir()
-		timestamp := time.Now().Format("20060102-150405")
-		destPath = filepath.Join(home, "Desktop", fmt.Sprintf("termdroid-%s.png", timestamp))
+// EnsureCapturesDir returns the dedicated captures directory (~/Downloads/TermDroid)
+// and creates it if it does not exist.
+func EnsureCapturesDir() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("resolve home directory: %w", err)
 	}
+	return EnsureCapturesDirAt(home)
+}
+
+// EnsureCapturesDirAt creates and returns the TermDroid captures directory under baseDir.
+func EnsureCapturesDirAt(baseDir string) (string, error) {
+	dir := filepath.Join(baseDir, "Downloads", "TermDroid")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", fmt.Errorf("create captures directory: %w", err)
+	}
+	return dir, nil
+}
+
+// ResolveCapturePath returns destPath (ensuring its parent directory exists) or builds
+// a timestamped path inside the dedicated captures directory when destPath is empty.
+func ResolveCapturePath(destPath, prefix, ext string) (string, error) {
+	if destPath == "" {
+		dir, err := EnsureCapturesDir()
+		if err != nil {
+			return "", err
+		}
+		timestamp := time.Now().Format("20060102-150405")
+		return filepath.Join(dir, fmt.Sprintf("%s%s%s", prefix, timestamp, ext)), nil
+	}
+	if err := os.MkdirAll(filepath.Dir(destPath), 0755); err != nil {
+		return "", fmt.Errorf("create target directory: %w", err)
+	}
+	return destPath, nil
+}
+
+func (e *Executor) TakeScreenshot(destPath string) (string, error) {
+	resolved, err := ResolveCapturePath(destPath, "termdroid-", ".png")
+	if err != nil {
+		return "", err
+	}
+	destPath = resolved
 
 	cmdArgs := []string{}
 	if e.DeviceID != "" {
