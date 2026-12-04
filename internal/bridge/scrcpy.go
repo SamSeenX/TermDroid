@@ -2,10 +2,7 @@ package bridge
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
-	"path/filepath"
-	"time"
 )
 
 type MirrorOptions struct {
@@ -94,11 +91,11 @@ func (e *Executor) StartMirrorProcess(opts MirrorOptions) (*exec.Cmd, error) {
 }
 
 func (e *Executor) StartRecordingProcess(destPath string) (*exec.Cmd, string, error) {
-	if destPath == "" {
-		home, _ := os.UserHomeDir()
-		timestamp := time.Now().Format("20060102-150405")
-		destPath = filepath.Join(home, "Desktop", fmt.Sprintf("termdroid-recording-%s.mp4", timestamp))
+	resolved, err := ResolveCapturePath(destPath, "termdroid-recording-", ".mp4")
+	if err != nil {
+		return nil, "", err
 	}
+	destPath = resolved
 
 	opts := MirrorOptions{
 		StayAwake:   true,
