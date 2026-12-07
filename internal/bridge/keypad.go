@@ -30,6 +30,10 @@ func GetKeypadColumns() [][]KeyActionItem {
 	}
 
 	col1 := []KeyActionItem{
+		{Name: "Volume Panel", IsShell: true, CmdArgs: []string{"am", "start", "-a", "android.settings.panel.action.VOLUME"}, Shortcut: "f"},
+		{Name: "Vol Slider Popup", IsShell: true, CmdArgs: []string{"cmd", "media_session", "volume", "--stream", "3", "--adj", "same", "--show"}},
+		{Name: "Hardware Vol (+)", Code: "24"},
+		{Name: "Hardware Vol (-)", Code: "25"},
 		{Name: "Media Vol (+)", IsShell: true, CmdArgs: []string{"cmd", "media_session", "volume", "--stream", "3", "--adj", "raise", "--show"}, Shortcut: "+"},
 		{Name: "Media Vol (-)", IsShell: true, CmdArgs: []string{"cmd", "media_session", "volume", "--stream", "3", "--adj", "lower", "--show"}, Shortcut: "-"},
 		{Name: "Call Vol (+)", IsShell: true, CmdArgs: []string{"cmd", "media_session", "volume", "--stream", "0", "--adj", "raise", "--show"}, Shortcut: "c"},
@@ -53,8 +57,8 @@ func GetKeypadColumns() [][]KeyActionItem {
 		{Name: "Escape", Code: "111"},
 		{Name: "Tab Key", Code: "61"},
 		{Name: "Backspace", Code: "67"},
-		{Name: "Select All", IsShell: true, CmdArgs: []string{"input", "keyevent", "--meta", "113", "29"}},
-		{Name: "Copy", IsShell: true, CmdArgs: []string{"input", "keyevent", "--meta", "113", "31"}},
+		{Name: "Select All", IsShell: true, CmdArgs: []string{"input", "keycombination", "113", "29"}},
+		{Name: "Copy", IsShell: true, CmdArgs: []string{"input", "keycombination", "113", "31"}},
 	}
 
 	return [][]KeyActionItem{col0, col1, col2}
