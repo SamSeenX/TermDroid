@@ -2,6 +2,14 @@
 
 All notable changes to TermDroid will be documented in this file.
 
+## [v0.8.4] - 2026-12-07
+
+### Keypad Volume Panel & Keycombination Fixes
+* Added Volume Panel shortcut [f] launching Android's Volume Settings panel with separate Media, Call, Ring, and Alarm sliders.
+* Added Vol Slider Popup and Hardware Vol (+)/(-) (keycodes 24 and 25) to the Keypad deck for devices with broken physical volume buttons.
+* Fixed Select All and Copy actions in Keypad to use supported input keycombination syntax.
+* Added automated unit tests verifying zero conflicts between Keypad shortcuts and global TUI keybinds.
+
 ## [v0.8.3] - 2026-12-04
 
 ### Dedicated Captures Folder
