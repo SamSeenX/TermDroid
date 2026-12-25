@@ -80,7 +80,7 @@ func (m Model) renderWirelessGuide() string {
 	}
 	codeVal := m.Wizard.PairCode
 	if codeVal == "" && m.Wizard.ActiveField != 1 {
-		codeVal = "6-digit code"
+		codeVal = "optional if paired"
 	}
 
 	s.WriteString(f1Style.Render(fmt.Sprintf("%sIP & Port:     [%-25s]", f1Cursor, ipVal)) + "\n")

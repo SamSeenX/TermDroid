@@ -15,6 +15,14 @@ func (m Model) handleKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handlePinModalKeys(msg)
 	}
 
+	if m.DiagModalOpen {
+		return m.handleDiagModalKeys(msg)
+	}
+
+	if m.DeviceModalOpen {
+		return m.handleDeviceModalKeys(msg)
+	}
+
 	if m.TextModalOpen {
 		return m.handleTextModalKeys(msg)
 	}
@@ -51,7 +59,14 @@ func (m Model) handleKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, m.onTabChanged()
 
 	case "d":
-		return m.handleDeviceCycle()
+		m.DeviceModalOpen = true
+		m.DeviceCursor = m.ActiveDevice
+		m.Status = "Scanning connected ADB devices..."
+		return m, LoadDevicesCmd(m.Executor)
+
+	case "R":
+		m.Status = "Rescanning connected ADB devices..."
+		return m, LoadDevicesCmd(m.Executor)
 
 	case "x":
 		if m.ActiveTab == TabStorage {
@@ -83,6 +98,12 @@ func (m Model) handleKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "w":
 		m.Status = "Negotiating wireless TCP/IP bridge..."
 		return m, SwitchWifiCmd(m.Executor)
+
+	case "i":
+		m.DiagModalOpen = true
+		m.DiagInfo = nil
+		m.Status = "Querying full device diagnostics..."
+		return m, LoadDiagnosticsCmd(m.Executor, m.Devices[m.ActiveDevice])
 
 	case "t":
 		m.TextModalOpen = true

@@ -16,6 +16,14 @@ func (m Model) View() string {
 		return m.renderPinModal()
 	}
 
+	if m.DiagModalOpen {
+		return m.renderDiagModal()
+	}
+
+	if m.DeviceModalOpen {
+		return m.renderDeviceModal()
+	}
+
 	if m.TextModalOpen {
 		return m.renderTextModal()
 	}
@@ -92,6 +100,6 @@ func (m Model) renderTabs() string {
 
 func (m Model) renderStatusBar() string {
 	status := StyleNormalRow.Render("Status: " + m.Status)
-	shortcuts := StyleHelp.Render("Tab: Tabs | l: 1-Tap Unlock | m: Mirror | d: Switch Device | s: Shot | r: Refresh | q: Quit")
+	shortcuts := StyleHelp.Render("Tab: Tabs | i: Info | l: 1-Tap Unlock | m: Mirror | d: Devices | R: Rescan | s: Shot | r: Refresh | q: Quit")
 	return fmt.Sprintf("\n%s\n%s", status, shortcuts)
 }

@@ -2,6 +2,8 @@ package diagnostics
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"termdroid/internal/bridge"
@@ -86,4 +88,32 @@ func FetchVitals(exec *bridge.Executor) (*DeviceVitals, error) {
 	}
 
 	return vitals, nil
+}
+
+func SaveDiagnosticsReport(d *DeviceDiagnostics) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(home, "Downloads", "TermDroid")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", err
+	}
+	path := filepath.Join(dir, fmt.Sprintf("diagnostics_%s.txt", time.Now().Format("20060102_150405")))
+	report := fmt.Sprintf(
+		"TermDroid Device Diagnostics (%s)\n"+
+			"Model: %s (%s)\nSerial: %s\nTransport ID: %s\nConnection: %s (%s)\n"+
+			"OS: %s (%s) | Patch: %s\nHardware: %s\nRAM: %s\nUptime: %s\n"+
+			"Battery: %s | Health: %s | Temp: %s | Voltage: %s | Source: %s\n"+
+			"Display: %s @ %s | Power State: %s\n",
+		time.Now().Format(time.RFC3339),
+		d.Model, d.Codename, d.Serial, d.TransportID, d.ConnectionType, d.IPAddress,
+		d.AndroidVersion, d.SDKLevel, d.SecurityPatch, d.HardwareABI, d.RAMSummary, d.Uptime,
+		d.BatteryLevel, d.BatteryHealth, d.BatteryTemp, d.BatteryVoltage, d.BatterySource,
+		d.DisplaySize, d.DisplayDensity, d.ScreenState,
+	)
+	if err := os.WriteFile(path, []byte(report), 0644); err != nil {
+		return "", err
+	}
+	return path, nil
 }
