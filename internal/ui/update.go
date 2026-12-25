@@ -26,6 +26,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Wizard.IsPairing = false
 		return m, LoadDevicesCmd(m.Executor)
 
+	case AutoReconnectMsg:
+		if msg.Err == nil {
+			m.Status = msg.Msg
+			return m, LoadDevicesCmd(m.Executor)
+		}
+		if m.Wizard.Mode == WizardUSB {
+			m.Status = "Monitoring for USB cable connection..."
+		}
+		return m, nil
+
 	case TickMsg:
 		m.Wizard.TickCount++
 		if len(m.Devices) == 0 {
@@ -38,6 +48,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case VitalsLoadedMsg:
 		m.Vitals = msg
+		return m, nil
+
+	case DiagLoadedMsg:
+		m.DiagInfo = msg
+		m.Status = "Loaded full device diagnostics"
 		return m, nil
 
 	case StorageLoadedMsg:
@@ -90,14 +105,32 @@ func (m Model) handleDevicesLoaded(msg DevicesLoadedMsg) (tea.Model, tea.Cmd) {
 	}
 
 	if len(authorized) > 0 {
+		prevID := m.Executor.DeviceID
 		m.Devices = authorized
 		m.ActiveDevice = 0
-		m.Executor.DeviceID = authorized[0].ID
-		mode := "USB"
-		if authorized[0].IsWireless {
-			mode = "Wi-Fi"
+		for i, d := range authorized {
+			if d.ID == prevID {
+				m.ActiveDevice = i
+				break
+			}
 		}
-		m.Status = fmt.Sprintf("Connected to %s via %s", authorized[0].Model, mode)
+		if m.DeviceCursor >= len(authorized) {
+			m.DeviceCursor = len(authorized) - 1
+		}
+		active := authorized[m.ActiveDevice]
+		m.Executor.DeviceID = active.ID
+		mode := "USB"
+		if active.IsWireless {
+			mode = "Wi-Fi"
+			if strings.Contains(active.ID, ":") {
+				_ = bridge.SaveLastWirelessTarget(active.ID)
+			}
+		}
+		if prevID == active.ID && m.Vitals != nil {
+			m.Status = fmt.Sprintf("Rescanned: %d device(s) connected (active: %s)", len(authorized), active.DisplayModel())
+			return m, nil
+		}
+		m.Status = fmt.Sprintf("Connected to %s via %s", active.DisplayModel(), mode)
 		return m, LoadVitalsCmd(m.Executor)
 	}
 
@@ -107,6 +140,12 @@ func (m Model) handleDevicesLoaded(msg DevicesLoadedMsg) (tea.Model, tea.Cmd) {
 		m.Status = fmt.Sprintf("Found %s: UNAUTHORIZED. Tap 'Allow' on phone screen.", dev.Model)
 		m.Wizard.ErrorMsg = "Device unauthorized. Check phone and tap 'Allow USB debugging'."
 		return m, nil
+	}
+
+	if !m.AutoReconnectTried {
+		m.AutoReconnectTried = true
+		m.Status = "Searching for paired wireless devices via mDNS..."
+		return m, AutoReconnectCmd(m.Executor)
 	}
 
 	if m.Wizard.Mode == WizardUSB {

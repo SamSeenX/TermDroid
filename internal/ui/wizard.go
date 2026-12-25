@@ -96,13 +96,17 @@ func (m Model) handleWirelessInputKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case "enter":
-		if m.Wizard.PairIPPort == "" || m.Wizard.PairCode == "" {
-			m.Wizard.ErrorMsg = "Both IP:Port and Pairing Code are required"
+		if m.Wizard.PairIPPort == "" {
+			m.Wizard.ErrorMsg = "IP:Port is required (Pairing Code optional if already paired)"
 			return m, nil
 		}
 		m.Wizard.IsPairing = true
 		m.Wizard.ErrorMsg = ""
-		m.Status = "Initiating wireless pairing handshake..."
+		if m.Wizard.PairCode == "" {
+			m.Status = "Connecting to wireless device..."
+		} else {
+			m.Status = "Initiating wireless pairing handshake..."
+		}
 		return m, PairDeviceCmd(m.Executor, m.Wizard.PairIPPort, m.Wizard.PairCode)
 
 	default:

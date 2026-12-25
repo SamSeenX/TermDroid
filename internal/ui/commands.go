@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"termdroid/internal/bridge"
 	"termdroid/internal/diagnostics"
 	"termdroid/internal/storage"
@@ -102,8 +103,22 @@ func SwitchWifiCmd(exec *bridge.Executor) tea.Cmd {
 	}
 }
 
+func AutoReconnectCmd(exec *bridge.Executor) tea.Cmd {
+	return func() tea.Msg {
+		msg, err := exec.AutoReconnectWireless()
+		return AutoReconnectMsg{Msg: msg, Err: err}
+	}
+}
+
 func PairDeviceCmd(exec *bridge.Executor, ipPort, code string) tea.Cmd {
 	return func() tea.Msg {
+		if strings.TrimSpace(code) == "" {
+			res, err := exec.ConnectWireless(ipPort)
+			if err != nil {
+				return StatusMsg(fmt.Sprintf("Connection failed: %v", err))
+			}
+			return PairingSuccessMsg(res)
+		}
 		res, err := exec.PairDevice(ipPort, code)
 		if err != nil {
 			return StatusMsg(fmt.Sprintf("Pairing failed: %v", err))

@@ -16,6 +16,22 @@ type DeviceInfo struct {
 	BatteryStatus string
 }
 
+// DisplayModel returns a clean human-readable model name.
+func (d DeviceInfo) DisplayModel() string {
+	return strings.ReplaceAll(d.Model, "_", " ")
+}
+
+// DisplayID shortens verbose mDNS service IDs to the hardware serial while keeping IP/USB IDs intact.
+func (d DeviceInfo) DisplayID() string {
+	if strings.HasPrefix(d.ID, "adb-") && strings.Contains(d.ID, "._adb-tls-connect") {
+		trimmed := strings.TrimPrefix(d.ID, "adb-")
+		if idx := strings.Index(trimmed, "-"); idx > 0 {
+			return trimmed[:idx]
+		}
+	}
+	return d.ID
+}
+
 func (e *Executor) ListDevices() ([]DeviceInfo, error) {
 	out, err := e.RunADBWithTimeout(4*time.Second, "devices", "-l")
 	if err != nil {

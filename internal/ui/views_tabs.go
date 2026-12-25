@@ -57,7 +57,7 @@ func (m Model) renderMirrorTab() string {
 			badgeColor = ColorSecondary
 		}
 		badge := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#000000")).Background(badgeColor).Render(" " + mode + " ")
-		s.WriteString(fmt.Sprintf("  Target: %s [%s] %s\n", dev.Model, dev.ID, badge))
+		s.WriteString(fmt.Sprintf("  Target: %s [%s] %s\n", dev.DisplayModel(), dev.DisplayID(), badge))
 	} else {
 		s.WriteString(StyleErrorBadge.Render("  No Android device detected. Connect via USB or Wi-Fi.") + "\n")
 	}

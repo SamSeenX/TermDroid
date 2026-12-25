@@ -36,6 +36,10 @@ type LogcatLoadedMsg []string
 type NotificationsLoadedMsg []diagnostics.NotificationItem
 type StatusMsg string
 type PairingSuccessMsg string
+type AutoReconnectMsg struct {
+	Msg string
+	Err error
+}
 
 type Model struct {
 	Executor      *bridge.Executor
@@ -57,12 +61,17 @@ type Model struct {
 	Status        string
 	Width         int
 	Height        int
-	IsLoading     bool
-	Wizard        WizardState
-	PinModalOpen  bool
-	PinInput      string
-	SavedPIN      string
-	TextModalOpen bool
+	IsLoading          bool
+	AutoReconnectTried bool
+	Wizard             WizardState
+	PinModalOpen       bool
+	PinInput           string
+	SavedPIN           string
+	DiagModalOpen      bool
+	DiagInfo           *diagnostics.DeviceDiagnostics
+	DeviceModalOpen    bool
+	DeviceCursor       int
+	TextModalOpen      bool
 	TextInput     string
 	IsScanningStorage bool
 	DeleteTarget  string
@@ -78,6 +87,8 @@ type Model struct {
 func InitialModel() Model {
 	exec := bridge.NewExecutor("")
 	cfg := bridge.LoadConfig()
+	wiz := InitialWizardState()
+	wiz.PairIPPort = cfg.LastWirelessTarget
 	return Model{
 		Executor:      exec,
 		ActiveTab:     TabMirror,
@@ -87,7 +98,7 @@ func InitialModel() Model {
 		KeypadCol:     0,
 		KeypadRow:     0,
 		IsLoading:     false,
-		Wizard:        InitialWizardState(),
+		Wizard:        wiz,
 		SavedPIN:      cfg.SavedPIN,
 		SelectedFiles: make(map[string]bool),
 		StorageModalType: ModalNone,
